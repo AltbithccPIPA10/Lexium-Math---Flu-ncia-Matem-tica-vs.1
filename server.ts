@@ -16,9 +16,9 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 // Shared Gemini client initializer (lazy loaded)
 let aiClient: GoogleGenAI | null = null;
 function getGeminiClient(): GoogleGenAI {
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key;
   if (!key || key === "MY_GEMINI_API_KEY" || key === "") {
-    throw new Error("GEMINI_API_KEY is not configured. Please add your key in Settings > Secrets.");
+    throw new Error("Gemini API key is not configured. Please add your key in Settings > Secrets using Gemini_API_Key or GEMINI_API_KEY.");
   }
   if (!aiClient) {
     aiClient = new GoogleGenAI({
@@ -35,7 +35,8 @@ function getGeminiClient(): GoogleGenAI {
 
 // Check configuration state
 app.get("/api/config-status", (req, res) => {
-  const hasKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY !== "";
+  const configuredKey = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key;
+  const hasKey = !!configuredKey && configuredKey !== "MY_GEMINI_API_KEY" && configuredKey !== "";
   res.json({
     geminiApiKeyConfigured: hasKey,
     appUrl: process.env.APP_URL || "http://localhost:3000"
